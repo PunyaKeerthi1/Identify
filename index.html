@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera & Location Access</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        video, canvas { border: 1px solid #ccc; border-radius: 6px; }
+        button { margin-top: 10px; padding: 10px 15px; }
+    </style>
+</head>
+<body>
+    <h2>Camera and Location Access</h2>
+
+    <h3>Camera Preview</h3>
+    <video id="video" width="300" autoplay playsinline></video><br>
+    <button id="captureBtn">Capture Photo</button>
+
+    <h3>Captured Photo</h3>
+    <canvas id="canvas" width="300" height="200"></canvas>
+
+    <h3>Your Location</h3>
+    <button id="locationBtn">Get Location</button>
+    <p id="location"></p>
+
+    <script>
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                document.getElementById("video").srcObject = stream;
+            })
+            .catch(err => {
+                alert("Camera access blocked: " + err);
+            });
+
+        document.getElementById("captureBtn").onclick = () => {
+            const video = document.getElementById("video");
+            const canvas = document.getElementById("canvas");
+            const context = canvas.getContext("2d");
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        };
+
+        document.getElementById("locationBtn").onclick = () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    document.getElementById("location").innerText =
+                        `Latitude: ${pos.coords.latitude}, 
+                         Longitude: ${pos.coords.longitude}`;
+                }, (err) => {
+                    alert("Location access blocked: " + err.message);
+                });
+            } else {
+                alert("Your browser does not support location access.");
+            }
+        };
+    </script>
+
+</body>
+</html>
